@@ -1,0 +1,143 @@
+name: main
+
+on:
+  push:
+    paths:
+      - "**/*.nix"
+      - "flake.lock"
+      - ".github/workflows/main.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: write
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    name: build (x86_64-linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Nix
+        uses: DeterminateSystems/determinate-nix-action@main
+        with:
+          extra-conf: |
+            lazy-trees = true
+            eval-cores = 0
+            fallback = true
+            builders-use-substitutes = true
+            connect-timeout = 5
+            http-connections = 64
+            max-substitution-jobs = 64
+            substituters = https://cache.nixos.org?priority=10 https://install.determinate.systems?priority=60
+            trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM=
+
+      - name: Restore ~/.cache/nix
+        id: nix-dotcache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/nix
+          key: nix-dotcache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
+
+      - name: Restore Nix store cache
+        id: nix-cache-restore
+        uses: nix-community/cache-nix-action/restore@v7
+        with:
+          primary-key: nix-store-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-store-build-${{ runner.os }}-${{ runner.arch }}-
+          restore-prefixes-all-matches: nix-store-build-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Build package
+        id: build
+        run: |
+          set -euo pipefail
+
+          paths="$({
+            nix build -L --print-out-paths .#packages.x86_64-linux.joulescope_ui-bin
+          } | sort -u)"
+
+          {
+            echo 'paths<<EOF'
+            printf '%s\n' "$paths"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Push built paths to nix-cache.sped0n.com
+        env:
+          NIX_CACHE_SECRET_ACCESS_KEY: ${{ secrets.NIX_CACHE_SECRET_ACCESS_KEY }}
+          NIX_CACHE_SIGNING_KEY: ${{ secrets.NIX_CACHE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+
+          signing_key_file="$RUNNER_TEMP/nix-cache-signing-key"
+          secret_key_file="$RUNNER_TEMP/nix-cache-secret-access-key"
+
+          cleanup() {
+            rm -f "$signing_key_file" "$secret_key_file"
+          }
+          trap cleanup EXIT
+
+          printf '%s' "$NIX_CACHE_SIGNING_KEY" > "$signing_key_file"
+          chmod 600 "$signing_key_file"
+
+          printf '%s' "$NIX_CACHE_SECRET_ACCESS_KEY" > "$secret_key_file"
+          chmod 600 "$secret_key_file"
+
+          nix profile add github:Sped0n/nix-cache-push
+
+          nix-cache-push config set endpoint nix-cache.sped0n.com
+          nix-cache-push config set bucket nix-cache
+          nix-cache-push config set region us-east-1
+          nix-cache-push config set accessKeyId writer
+          nix-cache-push config set signingKeyPath "$signing_key_file"
+          nix-cache-push config set secretKeyPath "$secret_key_file"
+
+          printf '%s\n' "${{ steps.build.outputs.paths }}" \
+            | nix-cache-push
+
+      - name: Move Determinate runtime state out of cache path
+        if: ${{ always() && steps.nix-cache-restore.outputs.hit-primary-key != 'true' }}
+        run: |
+          set -euo pipefail
+          temp_dir="/tmp/determinate-state-for-cache"
+          sudo rm -rf "$temp_dir"
+          if [ -d /nix/var/determinate ]; then
+            sudo mv /nix/var/determinate "$temp_dir"
+          fi
+
+      - name: Save ~/.cache/nix
+        if: ${{ always() && steps.nix-dotcache-restore.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/nix
+          key: nix-dotcache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
+
+      - name: Save Nix store cache
+        if: ${{ always() && steps.nix-cache-restore.outputs.hit-primary-key != 'true' }}
+        uses: nix-community/cache-nix-action/save@v7
+        with:
+          primary-key: ${{ steps.nix-cache-restore.outputs.primary-key }}
+          gc-max-store-size-linux: 4G
+          purge: true
+          purge-prefixes: nix-store-build-${{ runner.os }}-${{ runner.arch }}-
+          purge-created: 0
+          purge-last-accessed: P1DT12H
+          purge-primary-key: never
+
+      - name: Restore Determinate runtime state
+        if: ${{ always() && steps.nix-cache-restore.outputs.hit-primary-key != 'true' }}
+        run: |
+          set -euo pipefail
+          temp_dir="/tmp/determinate-state-for-cache"
+          if [ -d "$temp_dir" ]; then
+            sudo mkdir -p /nix/var
+            sudo rm -rf /nix/var/determinate
+            sudo mv "$temp_dir" /nix/var/determinate
+          fi
