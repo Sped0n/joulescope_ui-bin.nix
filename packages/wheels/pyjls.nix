@@ -6,12 +6,12 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "pyjls";
-  version = "0.16.0";
+  version = "0.17.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-Uj1pKqoCZ7PrBGZJ7l7jq2OsigsIXbNgOxDsDxl9/bs=";
+    hash = "sha256-bRvGCLaomI09+en8wY28DKWssF4dIbt/D/e702brq+U=";
   };
 
   build-system = with python3Packages; [

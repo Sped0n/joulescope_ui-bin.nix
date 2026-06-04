@@ -9,12 +9,12 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "joulescope";
-  version = "1.4.0";
+  version = "1.5.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-d2BCEKmIy9g3Zb+b+wTmLTMu56y7vyBFlfMTnbpoycs=";
+    hash = "sha256-acdjuvuh0cu2xRnJmyZ6HlF3hJKFMP/Xl/FD9ULJrMc=";
   };
 
   build-system = with python3Packages; [

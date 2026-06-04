@@ -12,7 +12,7 @@
 }:
 let
   pname = "joulescope_ui";
-  version = "1.4.2";
+  version = "1.5.1";
 
   pythonEnv = python3Packages.python.withPackages (ps: [
     ps.appnope
@@ -23,6 +23,7 @@ let
     ps.pyinstaller
     ps.pyopengl
     ps.pyqtgraph
+    ps.pyserial
     ps.pyside6
     ps.python-dateutil
     ps.qtpy

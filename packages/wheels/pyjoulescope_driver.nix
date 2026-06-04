@@ -7,12 +7,12 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "pyjoulescope_driver";
-  version = "1.11.0";
+  version = "2.2.2";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-uy7KpJPeK2iOn0YBGIT5ROp5zmuLTlOj13J3GeskOPg=";
+    hash = "sha256-Seqnv/Wb0+mvKUEDrrHp8vq6313TciIPoWqgd0H5120=";
   };
 
   build-system = with python3Packages; [

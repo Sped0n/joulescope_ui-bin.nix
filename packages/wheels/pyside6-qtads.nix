@@ -7,7 +7,7 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "pyside6-qtads";
-  version = "4.4.1";
+  version = "4.5.0.5";
   pyproject = true;
 
   src = fetchFromGitHub {
@@ -15,14 +15,16 @@ python3Packages.buildPythonPackage rec {
     repo = "pyside6_qtads";
     tag = "v${version}";
     fetchSubmodules = true;
-    hash = "sha256-XEPhZBFAZOvr3Kelz9mplkJiQH3zUf2QZJs/NNJE114=";
+    hash = "sha256-/0tQEq+lk0ZvlpRm001GdhaRngLvZLk5+xvjgZyojjg=";
   };
 
   patches = [ ./patches/pyside6-qtads-find-nix-deps.patch ];
 
   postPatch = ''
     substituteInPlace setup.py \
-      --replace-fail @shiboken6@ ${python3Packages.shiboken6} \
+      --replace-fail 'f"-DPython_EXECUTABLE={Path(sys.executable)}"' 'f"-DPython_EXECUTABLE={Path(sys.executable)}", "-Dshiboken_generator_path=@shiboken6@/bin", "-Dpyside_path=@pyside6@/share/PySide6"' \
+      --replace-fail 'py_limited_api=True' 'py_limited_api=False' \
+      --replace-fail @shiboken6@ ${python3Packages.shiboken6-generator} \
       --replace-fail @pyside6@ ${python3Packages.pyside6}
 
     substituteInPlace pyproject.toml \
@@ -34,6 +36,7 @@ python3Packages.buildPythonPackage rec {
 
   build-system = with python3Packages; [
     cmake-build-extension
+    shiboken6-generator
     setuptools
     setuptools-scm
   ];
