@@ -1,15 +1,14 @@
 {
   description = "Joulescope UI binary Nix package";
 
-  inputs = {
-    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-  };
+  inputs.nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
 
   outputs =
     { nixpkgs, ... }:
     let
       systems = [
         "x86_64-linux"
+        "aarch64-linux"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in
