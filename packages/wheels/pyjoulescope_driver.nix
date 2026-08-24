@@ -1,19 +1,37 @@
 {
   lib,
+  fetchFromGitHub,
   fetchPypi,
   python3Packages,
   systemd,
 }:
 
+let
+  firmwareSource = fetchPypi {
+    pname = "pyjoulescope_driver";
+    version = "2.4.0";
+    hash = "sha256-giWOpUDUQPRCNmgNyKfI31+ASnPs0r9RQbb4js2NH9E=";
+  };
+in
 python3Packages.buildPythonPackage rec {
   pname = "pyjoulescope_driver";
-  version = "2.2.2";
+  version = "2.4.0";
   pyproject = true;
 
-  src = fetchPypi {
-    inherit pname version;
-    hash = "sha256-Seqnv/Wb0+mvKUEDrrHp8vq6313TciIPoWqgd0H5120=";
+  src = fetchFromGitHub {
+    owner = "jetperch";
+    repo = "joulescope_driver";
+    tag = "v${version}";
+    hash = "sha256-GPyHq4NH9K5zw7dbVscck2IY3Y+jZPL8UsAgU7gsOR8=";
   };
+
+  postPatch = ''
+    for maturity in alpha beta stable; do
+      tar -xzf ${firmwareSource} \
+        --strip-components=1 \
+        --wildcards "*/pyjoulescope_driver/img_$maturity.img"
+    done
+  '';
 
   build-system = with python3Packages; [
     cython

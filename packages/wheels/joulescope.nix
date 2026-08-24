@@ -1,6 +1,6 @@
 {
   lib,
-  fetchPypi,
+  fetchFromGitHub,
   pyjls,
   pyjoulescope_driver,
   pymonocypher,
@@ -9,12 +9,14 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "joulescope";
-  version = "1.5.0";
+  version = "1.6.0";
   pyproject = true;
 
-  src = fetchPypi {
-    inherit pname version;
-    hash = "sha256-acdjuvuh0cu2xRnJmyZ6HlF3hJKFMP/Xl/FD9ULJrMc=";
+  src = fetchFromGitHub {
+    owner = "jetperch";
+    repo = "pyjoulescope";
+    tag = "v${version}";
+    hash = "sha256-7q312x+WDNO0kfVWxX1xqmz9neQq4t3mo89GBV12v+Y=";
   };
 
   build-system = with python3Packages; [

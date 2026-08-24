@@ -7,7 +7,7 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "pyside6-qtads";
-  version = "4.5.0.5";
+  version = "5.0.0.2";
   pyproject = true;
 
   src = fetchFromGitHub {
@@ -15,7 +15,7 @@ python3Packages.buildPythonPackage rec {
     repo = "pyside6_qtads";
     tag = "v${version}";
     fetchSubmodules = true;
-    hash = "sha256-/0tQEq+lk0ZvlpRm001GdhaRngLvZLk5+xvjgZyojjg=";
+    hash = "sha256-UtNCSXwIbpkb4Pv0vf1XAEvNPKFJukUpZoc6aKjMkd0=";
   };
 
   patches = [ ./patches/pyside6-qtads-find-nix-deps.patch ];
