@@ -1,46 +1,29 @@
 {
   lib,
-  joulescope,
   joulescope-ui-python,
   makeWrapper,
-  pyjls,
-  pyjoulescope_driver,
-  pyside6-qtads,
   python3Packages,
   qt6,
   stdenv,
 }:
 let
   pname = "joulescope_ui";
-  version = "1.7.0";
+  inherit (joulescope-ui-python) version;
 
-  pythonEnv = python3Packages.python.withPackages (ps: [
-    ps.appnope
-    ps.fs
-    ps.markdown
-    ps.polib
-    ps.psutil
-    ps.pyinstaller
-    ps.pyopengl
-    ps.pyqtgraph
-    ps.pyserial
-    ps.pyside6
-    ps.python-dateutil
-    ps.qtpy
-    ps.requests
-    ps.setuptools
-    ps.watchdog
-    joulescope
-    joulescope-ui-python
-    pyjls
-    pyjoulescope_driver
-    pyside6-qtads
-  ]);
+  pythonEnv = python3Packages.python.withPackages (
+    ps:
+    [
+      ps.polib
+      ps.pyinstaller
+      ps.setuptools
+    ]
+    ++ joulescope-ui-python.dependencies
+  );
 in
 stdenv.mkDerivation {
   inherit pname version;
 
-  src = joulescope-ui-python.src;
+  inherit (joulescope-ui-python) src postPatch preBuild;
 
   nativeBuildInputs = [
     makeWrapper
@@ -54,10 +37,6 @@ stdenv.mkDerivation {
   buildPhase = ''
     runHook preBuild
 
-    substituteInPlace setup.py \
-      --replace-fail "raise ValueError('Could not find rcc executable')" "return '${qt6.qtbase}/libexec/rcc'"
-
-    python setup.py sdist
     python -m PyInstaller joulescope.spec
 
     runHook postBuild

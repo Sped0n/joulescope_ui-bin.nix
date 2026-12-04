@@ -1,17 +1,20 @@
 {
   lib,
-  fetchPypi,
+  fetchFromGitHub,
   python3Packages,
 }:
 
 python3Packages.buildPythonPackage rec {
   pname = "pyjls";
-  version = "0.17.0";
+  version = "0.19.3";
   pyproject = true;
 
-  src = fetchPypi {
-    inherit pname version;
-    hash = "sha256-bRvGCLaomI09+en8wY28DKWssF4dIbt/D/e702brq+U=";
+  # The PyPI sdist ships generated C instead of the Cython source.
+  src = fetchFromGitHub {
+    owner = "jetperch";
+    repo = "jls";
+    tag = "v${version}";
+    hash = "sha256-8X0KAZXMfX7v8ULDtW9JIlhU2J45xsPoT5MZwZJ+ZzI=";
   };
 
   build-system = with python3Packages; [

@@ -54,6 +54,6 @@ For `x86_64-linux`, you can optionally use this cache:
 
 ```sh
 nix build github:Sped0n/joulescope_ui-bin.nix#joulescope_ui-bin \
-  --option extra-substituters https://nix-cache.sped0n.com/nix-cache \
-  --option extra-trusted-public-keys nix-cache.sped0n.com-1:2QjPOhbTs8xHYPpe0tuGIQQ+DFmEZMv05UAfHzU9Crg=
+  --option extra-substituters https://niche.sped0n.com \
+  --option extra-trusted-public-keys niche.sped0n.com-1:hXK6A4GMOzYpSNE6+mqwsifvXpeCcz54xLfurp7e1QE=
 ```

@@ -23,7 +23,14 @@
           pymonocypher = pkgs.callPackage ./packages/wheels/pymonocypher.nix { };
           pyjls = pkgs.callPackage ./packages/wheels/pyjls.nix { };
           pyjoulescope_driver = pkgs.callPackage ./packages/wheels/pyjoulescope_driver.nix { };
-          pyside6-qtads = pkgs.callPackage ./packages/wheels/pyside6-qtads.nix { };
+          # Joulescope UI requires a newer release than nixpkgs currently packages.
+          pyside6-qtads = pkgs.python3Packages.pyside6-qtads.overridePythonAttrs (old: rec {
+            version = "5.0.0.2";
+            src = old.src.override {
+              tag = "v${version}";
+              hash = "sha256-UtNCSXwIbpkb4Pv0vf1XAEvNPKFJukUpZoc6aKjMkd0=";
+            };
+          });
           joulescope = pkgs.callPackage ./packages/wheels/joulescope.nix {
             inherit
               pyjls
@@ -31,22 +38,20 @@
               pymonocypher
               ;
           };
+          joulescope_event_analyzer = pkgs.callPackage ./packages/wheels/joulescope_event_analyzer.nix {
+            inherit pyjls;
+          };
           joulescope-ui-python = pkgs.callPackage ./packages/wheels/joulescope_ui.nix {
             inherit
               joulescope
+              joulescope_event_analyzer
               pyjls
               pyjoulescope_driver
               pyside6-qtads
               ;
           };
           joulescopeUiBin = pkgs.callPackage ./packages/joulescope_ui-bin.nix {
-            inherit
-              joulescope
-              joulescope-ui-python
-              pyjls
-              pyjoulescope_driver
-              pyside6-qtads
-              ;
+            inherit joulescope-ui-python;
           };
           packages = {
             joulescope_ui-bin = joulescopeUiBin;

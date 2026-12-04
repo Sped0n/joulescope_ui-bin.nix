@@ -6,23 +6,21 @@
   systemd,
 }:
 
-let
-  firmwareSource = fetchPypi {
-    pname = "pyjoulescope_driver";
-    version = "2.4.0";
-    hash = "sha256-giWOpUDUQPRCNmgNyKfI31+ASnPs0r9RQbb4js2NH9E=";
-  };
-in
 python3Packages.buildPythonPackage rec {
   pname = "pyjoulescope_driver";
-  version = "2.4.0";
+  version = "2.5.9";
   pyproject = true;
+
+  firmwareSource = fetchPypi {
+    inherit pname version;
+    hash = "sha256-I3HUeHKq1u/DYEhlGie3aATj7IEoG24kzjkZhrqB5wc=";
+  };
 
   src = fetchFromGitHub {
     owner = "jetperch";
     repo = "joulescope_driver";
     tag = "v${version}";
-    hash = "sha256-GPyHq4NH9K5zw7dbVscck2IY3Y+jZPL8UsAgU7gsOR8=";
+    hash = "sha256-JdjbYYztkdvJI7Sa8u4baJuL80hOM56r9/k1thGxB0o=";
   };
 
   postPatch = ''

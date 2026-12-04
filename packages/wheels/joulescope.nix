@@ -9,14 +9,14 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "joulescope";
-  version = "1.6.0";
+  version = "1.7.3";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "jetperch";
     repo = "pyjoulescope";
     tag = "v${version}";
-    hash = "sha256-7q312x+WDNO0kfVWxX1xqmz9neQq4t3mo89GBV12v+Y=";
+    hash = "sha256-MPEYouQmD/5TX4NeFCOce6ePUR8evWmmqKJvDZkBXFU=";
   };
 
   build-system = with python3Packages; [
