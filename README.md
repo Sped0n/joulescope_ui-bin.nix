@@ -50,10 +50,10 @@ services.udev.packages = [ inputs.joulescope_ui-bin.packages.${pkgs.system}."jou
 
 ## Binary Cache
 
-For `x86_64-linux`, you can optionally use this cache:
+Cache URL: <https://niche.sped0n.com>
 
-```sh
-nix build github:Sped0n/joulescope_ui-bin.nix#joulescope_ui-bin \
-  --option extra-substituters https://niche.sped0n.com \
-  --option extra-trusted-public-keys niche.sped0n.com-1:hXK6A4GMOzYpSNE6+mqwsifvXpeCcz54xLfurp7e1QE=
+Public signing key:
+
+```text
+niche.sped0n.com-2:wrRwxgkQxFtFAklOqLo6NI43FNcx0k2JvZ5mY2CMWl4=
 ```

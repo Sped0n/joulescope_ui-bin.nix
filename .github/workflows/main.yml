@@ -56,10 +56,12 @@ jobs:
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'pull_request'
         env:
           PACKAGE_PATHS: ${{ steps.build.outputs.paths }}
+          NICHE_ACCESS_KEY_ID: ${{ secrets.NICHE_ACCESS_KEY_ID }}
           NICHE_SECRET_ACCESS_KEY: ${{ secrets.NICHE_SECRET_ACCESS_KEY }}
           NICHE_SIGNING_KEY: ${{ secrets.NICHE_SIGNING_KEY }}
         run: |
           set -euo pipefail
+          : "${NICHE_ACCESS_KEY_ID:?Missing cache access key ID}"
           : "${NICHE_SECRET_ACCESS_KEY:?Missing cache access key}"
           : "${NICHE_SIGNING_KEY:?Missing cache signing key}"
           test -n "$PACKAGE_PATHS"
@@ -82,7 +84,7 @@ jobs:
           nix-cache-push config set endpoint niche.sped0n.com
           nix-cache-push config set bucket default
           nix-cache-push config set region us-east-1
-          nix-cache-push config set accessKeyId gha
+          nix-cache-push config set accessKeyId "$NICHE_ACCESS_KEY_ID"
           nix-cache-push config set signingKeyPath "$signing_key_file"
           nix-cache-push config set secretKeyPath "$secret_key_file"
 
